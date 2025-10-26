@@ -1,4 +1,4 @@
-"use server"
+"use server";
 
 import { EmailContent, EmailProductInfo, NotificationType } from '@/types';
 import nodemailer from 'nodemailer';
@@ -8,14 +8,14 @@ const Notification = {
   CHANGE_OF_STOCK: 'CHANGE_OF_STOCK',
   LOWEST_PRICE: 'LOWEST_PRICE',
   THRESHOLD_MET: 'THRESHOLD_MET',
-}
+};
 
 export async function generateEmailBody(
   product: EmailProductInfo,
   type: NotificationType
-  ) {
+) {
   const THRESHOLD_PERCENTAGE = 40;
-  // Shorten the product title
+
   const shortenedTitle =
     product.title.length > 20
       ? `${product.title.substring(0, 20)}...`
@@ -80,28 +80,27 @@ export async function generateEmailBody(
   return { subject, body };
 }
 
+// ✅ UPDATED transporter config for Hotmail with App Password
 const transporter = nodemailer.createTransport({
-  pool: true,
   service: 'hotmail',
-  port: 2525,
   auth: {
-    user: 'javascriptmastery@outlook.com',
-    pass: process.env.EMAIL_PASSWORD,
-  },
-  maxConnections: 1
-})
+    user: 'starktamizh@outlook.com',
+    pass: process.env.EMAIL_PASSWORD, // Your App Password goes here from .env
+  }
+});
 
 export const sendEmail = async (emailContent: EmailContent, sendTo: string[]) => {
   const mailOptions = {
-    from: 'javascriptmastery@outlook.com',
+    from: 'starktamizh@outlook.com',
     to: sendTo,
-    html: emailContent.body,
     subject: emailContent.subject,
-  }
+    html: emailContent.body,
+  };
 
   transporter.sendMail(mailOptions, (error: any, info: any) => {
-    if(error) return console.log(error);
-    
-    console.log('Email sent: ', info);
-  })
-}
+    if (error) {
+      return console.log('❌ Email failed to send:', error);
+    }
+    console.log('✅ Email sent:', info.response);
+  });
+};
